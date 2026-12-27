@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Parabool-Radar</title>
+<link href="https://fonts.googleapis.com/css2?family=Sniglet:wght@400;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3fbff;--paper:#fff;--ink:#17212b;--line:#c8d6df;--B:#99dbff;--Bd:#1f6187;--S:#6fe0c9;--Sd:#14735f;--F:#f0ae86;--Fd:#96501f;--G:#e3a8f0;--Gd:#7a1f93}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1b24;--paper:#192832;--ink:#eef6fa;--line:#3d5260;--Bd:#99dbff;--Sd:#6fe0c9;--Fd:#f0ae86;--Gd:#e3a8f0}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 Sniglet,'Comic Sans MS',system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:14px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:1.6rem;margin:4px 0;color:var(--Bd)}h2{font-size:1.2rem;margin:.6em 0 .3em}
+.kaart{--c:var(--B);--d:var(--Bd);background:var(--c);border-radius:20px;padding:12px 14px 14px;margin:12px 0}
+.kaart>b{display:block;text-align:center;font-size:2rem;font-weight:800;color:#10202c}
+.in{background:var(--paper);border-radius:14px;padding:14px}
+.B{--c:var(--B);--d:var(--Bd)}.S{--c:var(--S);--d:var(--Sd)}.F{--c:var(--F);--d:var(--Fd)}.G{--c:var(--G);--d:var(--Gd)}
+.vb{text-align:center;color:var(--d);font-size:1.4rem;margin:18px 0}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+button{cursor:pointer}button.p{background:#1f6187;color:#fff;border-color:#1f6187}
+.tegel,.kaart{border:2px solid var(--d)}label.kies{display:flex;gap:10px;margin:8px 0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--Gd)}
+.rij{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.veld{display:grid;grid-template-columns:1fr 100px;align-items:center;gap:8px;margin:6px 0}.veld input{width:100%}
+.breed,textarea,select{width:100%}.tegel{flex:1 1 90px;background:var(--c);color:#10202c;font-size:1.2rem}
+.meld{border-left:6px solid var(--d,var(--Bd));background:var(--paper);padding:10px;border-radius:8px;margin:8px 0}
+svg{width:100%;max-width:320px;display:block;margin:auto;background:#fff;border-radius:8px}
+.radar{width:210px;height:210px;margin:10px auto;border-radius:50%;position:relative;overflow:hidden;border:6px solid #1f6187;background:repeating-radial-gradient(circle,#0000 0 32px,#99dbff55 33px 35px),#10344a}
+.radar i{position:absolute;inset:0;background:conic-gradient(#0000 270deg,#6fe0c9aa);animation:draai 4s linear infinite}
+.radar svg{position:absolute;inset:0;margin:auto;width:65%;background:none}
+@keyframes draai{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.radar i{animation:none}}
+.groot{width:100%;font-size:1.35rem;padding:14px;margin:6px 0}.mid{text-align:center}
+.balk{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.balk i{display:block;height:100%;background:#14735f}
+table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}td+td{text-align:right}
+ol,ul{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
+</style></head><body><main>
+<header><h1>Parabool-Radar</h1><div class="rij"><span id="score"></span><button onclick="start()">Menu</button></div></header>
+<div id="app"></div></main>
+<script>
+/* ===== LEERKRACHT: pas hier aan ===== */
+const WACHTWOORD='radar';
+const EXTRA=[]; // plak hier de geëxporteerde extra kaarten (zonder de buitenste [ ])
+/* t=type, a/p/q = f(x)=a(x−p)²+q */
+const K=(id,a,p,q,h1,h2,x={})=>({id,t:id[0],a,p,q,h1,h2,...x});
+const BASIS=[
+K('B01',1,2,1,'Vergelijk met a(x − p)² + q.','p = 2 en q = 1.'),
+K('B02',-1,-3,4,'x + 3 is hetzelfde als x − (−3).','p = −3 en a = −1.'),
+K('B03',2,0,-3,'Staat er iets bij x binnen een haakje?','p = 0 en q = −3.'),
+K('B04',-.5,4,0,'Welk getal staat er achteraan?','p = 4, q = 0. Bereken eerst (−4)².'),
+K('S01',1,3,-4,'x van de top = −b / (2a).','a = 1, b = −6.',{v:'f(x) = x² − 6x + 5'}),
+K('S02',-2,-2,5,'Noteer a, b en c met hun teken.','x van de top = 8 / (−4).',{v:'f(x) = −2x² − 8x − 3'}),
+K('S03',2,1,-8,'Wanneer is een product nul?','De as ligt midden tussen de nulpunten.',{v:'f(x) = 2(x + 1)(x − 3)'}),
+K('S04',-1,1,4,'Start met a(x − p)² + q.','Vul (0, 3) in om a te vinden.',{v:'Top T(1, 4), door het punt (0, 3)'}),
+K('F01',1,-4,-2,'Wanneer is het haakje nul?','Vergelijk met x − p.',{v:'f(x) = (x + 4)² − 2',z:'De top is (4, −2), dus de symmetrieas is x = 4.',f:'teken'}),
+K('F02',1,-2,-3,'Kijk naar de formule voor de x van de top.','Er hoort een minteken in.',{v:'f(x) = x² + 4x + 1',z:'De x van de top is 2. f(2) = 13, dus de top is (2, 13).',f:'formule'}),
+K('F03',-3,-2,27,'Wat ligt midden tussen twee getallen?','Tel op en deel door 2.',{v:'f(x) = −3(x − 1)(x + 5)',z:'De nulpunten zijn 1 en −5, dus de symmetrieas is x = 3.',f:'rekenen'}),
+K('F04',-1,0,4,'Kijk naar het teken van a.','Is dit een dal of een berg?',{v:'f(x) = −x² + 4',f:'grafiek',wg:1}),
+K('G01',1,1,-4,'Zoek eerst het laagste punt.','Vul (0, −3) in bij a(x − 1)² − 4.'),
+K('G02',-1,-2,3,'Zoek eerst het hoogste punt.','Vul (0, −1) in bij a(x + 2)² + 3.'),
+K('G03',.5,2,-2,'Lees de top af.','Vul (0, 0) in om a te vinden.'),
+K('G04',-2,1,8,'Lees de top af.','Vul (0, 6) in om a te vinden.')];
+
+/* Remediëring: titel, extra uitleg, vragen [vraag, antwoordvakken, juiste antwoorden] */
+const R={
+teken:['Teken bij de top','In a(x − p)² + q is p de waarde die het haakje nul maakt. Bij (x + 3)² is p dus −3. Het getal q achteraan neem je gewoon over.',[['Wat is de top van f(x) = (x + 5)² − 1?',['x','y'],[-5,-1]],['Wat is de top van f(x) = (x − 7)² + 2?',['x','y'],[7,2]],['Wat is de symmetrieas van f(x) = −(x + 1)²?',['x ='],[-1]]]],
+as:['x van de top en symmetrieas','Algemene vorm: x = −b / (2a), met het minteken vooraan. Ontbonden vorm: de as ligt midden tussen de nulpunten, dus tel ze op en deel door 2.',[['Wat is de x van de top van x² − 8x + 3?',['x ='],[4]],['Wat is de x van de top van x² + 6x?',['x ='],[-3]],['De nulpunten zijn −1 en 7. Wat is de symmetrieas?',['x ='],[3]]]],
+reken:['y van de top berekenen','Vul de x van de top in het voorschrift in. Zet een negatief getal tussen haakjes: (−3)² = 9.',[['f(x) = x² − 4x + 1. Bereken f(2).',['f(2) ='],[-3]],['f(x) = −x² + 2x. Bereken f(1).',['f(1) ='],[1]],['f(x) = x² + 4x. Bereken f(−2).',['f(−2) ='],[-4]]]],
+yas:['Snijpunt met de y-as','Op de y-as is x = 0. Bereken dus f(0). Verwar dit niet met de nulpunten, die op de x-as liggen.',[['f(x) = (x − 3)² + 1. Waar snijdt de grafiek de y-as?',['y ='],[10]],['f(x) = x² + 2x − 5. Waar snijdt de grafiek de y-as?',['y ='],[-5]],['f(x) = 2(x + 1)(x − 4). Waar snijdt de grafiek de y-as?',['y ='],[-8]]]],
+vorm:['Vorm van de grafiek','Is a > 0, dan is het een dalparabool ∪. Is a < 0, dan is het een bergparabool ∩. Hoe groter a zonder teken, hoe smaller.',[['Is f(x) = −3x² + 2 een dal of een berg?',['dal of berg'],['berg']],['Is f(x) = 0,5(x − 1)² een dal of een berg?',['dal of berg'],['dal']],['Is f(x) = 4 − x² een dal of een berg?',['dal of berg'],['berg']]]],
+a:['De waarde van a bepalen','Vul de top in bij a(x − p)² + q. Vul daarna x en y van een ander punt in en los op naar a.',[['Top (0, 1), door het punt (1, 3). Wat is a?',['a ='],[2]],['Top (2, 0), door het punt (0, 8). Wat is a?',['a ='],[2]],['Top (1, 5), door het punt (2, 2). Wat is a?',['a ='],[-3]]]]};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
+const n=v=>String(+v.toFixed(2)).replace('-','−').replace('.',',');
+const NAAM={B:'● Basis',S:'■ Schakel',G:'◆ Grafiek',F:'▲ Foutenjager'},PT={B:2,S:3,G:4,F:3};
+let eigen=[];try{eigen=JSON.parse(localStorage.getItem('pr'))||[]}catch(e){}
+const bewaar=()=>{try{localStorage.setItem('pr',JSON.stringify(eigen))}catch(e){}};
+const alle=()=>[...BASIS,...EXTRA,...eigen];
+let rij=[],i=0,punten=0,max=0,bonus=0,fouten={},hints=0,poging=0;
+const toon=h=>{$('#app').innerHTML=h;$('#score').textContent=spel?'★ '+(punten+bonus):'';scrollTo(0,0)};
+const kaart=(t,titel,inh)=>`<div class="kaart ${t}"><b>${esc(titel)}</b><div class="in">${inh}</div></div>`;
+const top_=c=>{const s=c.p<0?'+ '+n(-c.p):'− '+n(c.p);return 'f(x) = '+(c.a==1?'':c.a==-1?'−':n(c.a))+(c.p?`(x ${s})²`:'x²')+(c.q?(c.q>0?' + ':' − ')+n(Math.abs(c.q)):'')};
+
+function graf(c,a=c.a){const X=x=>150+x*20,Y=y=>165-y*15;let g='',d='';
+for(let x=-7;x<=7;x++)g+=`<path d="M${X(x)} 0V330" stroke="#ddd"/>`+(x&&x%2==0?`<text x="${X(x)-5}" y="178" font-size="10">${x}</text>`:'');
+for(let y=-10;y<=10;y++)g+=`<path d="M0 ${Y(y)}H300" stroke="#ddd"/>`+(y&&y%2==0?`<text x="135" y="${Y(y)+3}" font-size="10">${y}</text>`:'');
+for(let x=-7.5;x<=7.5;x+=.1)d+=(d?'L':'M')+X(x)+' '+Y(a*(x-c.p)**2+c.q);
+return `<svg viewBox="0 0 300 330" role="img" aria-label="grafiek van een parabool">${g}<path d="M0 165H300M150 0V330" stroke="#000"/><path d="${d}" fill="none" stroke="#7a1f93" stroke-width="3"/></svg>`}
+
+const tabel=r=>`<table>${r.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+let spel=false,reeks=0,record=0;
+try{record=+localStorage.getItem('prr')||0}catch(e){}
+function start(){spel=false;max=punten=bonus=reeks=0;fouten={};
+toon(`<div class="radar"><i></i><svg viewBox="0 0 100 100"><path d="M15 15Q50 140 85 15" fill="none" stroke="#fff" stroke-width="4"/><circle cx="50" cy="77.5" r="6" fill="#f0ae86"/><circle cx="24" cy="38" r="4" fill="#e3a8f0"/><circle cx="76" cy="38" r="4" fill="#6fe0c9"/></svg></div>
+<p class="mid">Ben jij klaar om parabolen op te sporen?</p>
+<button class="p groot" onclick="uitleg()">▶ Speel het spel</button>
+<button class="groot tegel S" onclick="oefenen()">Oefenmodus</button>
+<button class="groot tegel F" onclick="metKaart()">Ik speel met de kaarten</button>
+${record?`<p class="mid">🏆 Jouw record: ${record} punten</p>`:''}
+<p class="mid"><button onclick="login()">🔒 Leerkracht</button></p>`)}
+function uitleg(){toon(`<h2>Zo werkt de missie</h2>
+<div class="meld"><ol><li>Je krijgt <b>8 opgaves</b>, 2 van elke soort.</li><li>Werk ze uit op papier of op een antwoordkaart.</li><li>Bekijk de oplossing en duid eerlijk je fouten aan.</li><li>Bij een fout krijg je extra uitleg en een vraag.</li></ol></div>
+<h2>Punten per opgave</h2><div class="meld">${tabel([['● Basis','20'],['■ Schakel','30'],['◆ Grafiek','40'],['▲ Foutenjager','30']])}</div>
+<h2>Erbij en eraf</h2><div class="meld">${tabel([['Hint gebruikt','−5'],['Per fout','−10'],['Extra vraag meteen juist','+5'],['Reeks zonder fout of hint','+5']])}</div>
+<button class="p groot" onclick="missie()">Start de missie</button><button class="breed" onclick="start()">Terug</button>`)}
+function loop(l,metPunten){spel=metPunten;rij=l;i=0;max=l.reduce((s,c)=>s+PT[c.t]*10,0);punten=bonus=reeks=0;fouten={};l.length?nieuw():start()}
+function missie(){loop(['B','S','G','F'].flatMap(k=>alle().filter(c=>c.t==k).sort(()=>Math.random()-.5).slice(0,2)),true)}
+const soort=t=>loop(alle().filter(c=>c.t==t),false),los=j=>loop([alle()[j]],false);
+const tegels=()=>alle().map((c,j)=>`<button class="tegel ${c.t}" onclick="los(${j})">${esc(c.id)}</button>`).join('');
+function oefenen(){toon(`<h2>Oefenmodus</h2><p>Zonder punten, op je eigen tempo.</p><h2>Kies een soort</h2><div class="rij">${Object.keys(NAAM).map(t=>`<button class="tegel ${t}" onclick="soort('${t}')">${NAAM[t]}</button>`).join('')}</div><h2>Of één losse opgave</h2><div class="rij">${tegels()}</div>`)}
+function metKaart(){toon(`<h2>Spelen met de kaarten</h2><ol><li>Trek een kaart.</li><li>Werk ze uit op de antwoordkaart.</li><li>Tik de code in voor hints en de oplossing.</li></ol>
+<label class="veld">Kaartcode<input id="code" placeholder="B01" autocomplete="off"></label><div id="uit"></div>
+<button class="p groot" onclick="zoek()">Open kaart</button><h2>Of tik op de code</h2><div class="rij">${tegels()}</div>`)}
+function zoek(){const k=$('#code').value.trim().toUpperCase(),j=alle().findIndex(c=>c.id==k);j<0?$('#uit').innerHTML='<div class="meld">Deze code bestaat niet. Kijk bovenaan je kaart.</div>':los(j)}
+function nieuw(){hints=poging=0;vraag()}
+function vraag(){const c=rij[i];
+let inh=c.t=='G'?graf(c):`<p class="vb">${esc(c.v||top_(c))}</p>`;
+if(c.z)inh+=`<p>Een leerling zegt: “${esc(c.z)}”</p>`;
+if(c.wg)inh+='<p>Een leerling tekent deze grafiek:</p>'+graf(c,-c.a);
+toon(`<div class="balk"><i style="width:${i/rij.length*100}%"></i></div><small>Opgave ${i+1} van ${rij.length}, ${NAAM[c.t]}${spel?', '+PT[c.t]*10+' punten':''}</small>${kaart(c.t,c.id,inh)}
+<p>Werk de oefening uit op papier of op je antwoordkaart.</p><div id="uit"></div>
+<div class="rij"><button onclick="hint()">Hint${spel?' (−5)':''}</button><button class="p" onclick="oplossing()">Bekijk de oplossing</button></div>`)}
+function hint(){const c=rij[i],h=[c.h1,c.h2].filter(Boolean);if(hints<h.length)hints++;$('#uit').innerHTML=h.slice(0,hints).map(x=>`<div class="meld">💡 ${esc(x)}</div>`).join('')||'<div class="meld">Geen hint bij deze kaart.</div>'}
+const lees=id=>{const s=$('#'+id).value.trim().replace(/−/g,'-').replace(',','.');return s?Number(s):NaN};
+function oplossing(){const c=rij[i];
+toon(`<h2>Oplossing</h2>${kaart(c.t,c.id,`<p class="vb">${top_(c)}</p>${tabel([['Waarde van a',n(c.a)],['Vorm',c.a>0?'dalparabool ∪':'bergparabool ∩'],['Top',`T(${n(c.p)}; ${n(c.q)})`],['Symmetrieas',`x = ${n(c.p)}`],['Snijpunt y-as',`(0; ${n(c.a*c.p*c.p+c.q)})`],...(c.f?[['Soort fout',esc(c.f)]]:[])])}${graf(c)}`)}
+<h2>Vergelijk met je antwoordkaart</h2>
+<button class="p breed" onclick="klaar([])">Alles was juist</button>
+<p>Of duid aan waar je een fout had:</p>
+${Object.entries(R).map(([k,r])=>`<label class="kies"><input type="checkbox" value="${k}">${r[0]}</label>`).join('')}
+<div id="uit"></div><button class="breed" onclick="nakijken()">Help me met deze fouten</button>`)}
+function nakijken(){const l=[...document.querySelectorAll('input:checked')].map(x=>x.value);
+if(!l.length){$('#uit').innerHTML='<div class="meld">Duid minstens één fout aan, of kies “Alles was juist”.</div>';return}klaar(l)}
+function klaar(l){const c=rij[i];reeks=l.length||hints?0:reeks+1;
+const w=Math.max(0,PT[c.t]*10-hints*5-l.length*10)+(reeks>1?5:0);punten+=w;
+l.forEach(k=>fouten[k]=(fouten[k]||0)+1);
+let j=0;const volgende=()=>++i<rij.length?nieuw():einde(),stap=()=>j<l.length?remedie(l[j++],'',stap):volgende();
+if(!spel)return stap();
+toon(`<div class="mid"><h2>+${w} punten</h2><p>${l.length?'Nu even bijsturen.':reeks>1?'Reeks van '+reeks+'! +5 bonus.':'Goed gedaan!'}</p></div><button class="p groot" id="door">Verder</button>`);$('#door').onclick=stap}
+/* extra uitleg en daarna een vraag om in te vullen */
+function remedie(cat,tekst,daarna){const [titel,uitleg,lijst]=R[cat],[v,vakken,juist]=lijst[Math.floor(Math.random()*lijst.length)];let keer=0;
+toon(`<h2>${titel}</h2><div class="meld"><ul>${uitleg.split(/(?<=\.) (?=[A-Z])/).map(z=>`<li>${z}</li>`).join('')}</ul></div><h2>Nu jij</h2><p>${v}</p>
+${vakken.map((x,k)=>`<label class="veld">${x}<input id="r${k}" autocomplete="off"></label>`).join('')}
+<div id="uit"></div><button class="p breed" id="ok">Controleer</button>`);
+$('#ok').onclick=()=>{const goed=juist.every((g,k)=>typeof g=='string'?$('#r'+k).value.trim().toLowerCase().replace('parabool','')==g:Math.abs(lees('r'+k)-g)<1e-6);
+if(!goed&&++keer<2){$('#uit').innerHTML='<div class="meld">Nog niet juist. Lees de uitleg opnieuw en probeer nog eens.</div>';return}
+if(goed&&!keer)bonus+=5;
+$('#uit').innerHTML=`<div class="meld">${goed?'✔ Juist!':'Het juiste antwoord is: '+juist.join(' en ')}</div>`;
+$('#ok').textContent='Verder';$('#ok').onclick=daarna}}
+function einde(){const zwak=Object.entries(fouten).sort((a,b)=>b[1]-a[1]),tot=punten+bonus,pct=tot/max;
+const rang=pct>=.85?'★★★ Radarmeester':pct>=.6?'★★ Radaroperator':'★ Radarrekruut';
+if(spel&&tot>record){record=tot;try{localStorage.setItem('prr',tot)}catch(e){}}
+toon(`<h2>${spel?'Missie voltooid':'Oefening klaar'}</h2>${spel?kaart('B',tot+' punten',`<p class="vb">${rang}</p>${tabel([['Opgaves',punten],['Bonus extra vragen',bonus],['Jouw record',record]])}`):''}
+${zwak.length?'<h2>Dit oefen je best nog</h2>'+zwak.map(([k,v])=>`<div class="rij"><button class="breed" onclick="remedie('${k}','',start)">${R[k][0]} (${v}×), oefen nu</button></div>`).join(''):'<p>Geen fouten aangeduid. Sterk gewerkt!</p>'}
+${spel?'<button class="p groot" onclick="missie()">Speel opnieuw</button>':''}<button class="groot" onclick="start()">Terug naar het startscherm</button>`)}
+
+/* ===== Leerkrachtscherm ===== */
+function login(){toon(`<h2>Leerkracht</h2><label>Wachtwoord <input type="password" id="ww"></label> <button class="p" onclick="$('#ww').value==WACHTWOORD?beheer():$('#uit').textContent='Fout wachtwoord.'">Open</button><p id="uit"></p>`)}
+function beheer(msg=''){const v=(id,l,ex='')=>`<label class="veld">${l}<input id="${id}" placeholder="${ex}"></label>`;
+toon(`<h2>Nieuwe opgave</h2><div class="meld">f(x) = a(x − p)² + q. De app maakt zelf de grafiek en de oplossing.</div>
+<label>Soort<select id="t">${Object.keys(NAAM).map(t=>`<option value="${t}">${NAAM[t]}</option>`).join('')}</select></label>
+${v('id','Kaartcode','B05')}${v('a','a','1')}${v('p','p','2')}${v('q','q','-3')}
+${v('v','Voorschrift of tekst op kaart')}${v('z','Foute uitspraak (▲)')}
+<label class="veld">Soort fout (▲)<select id="f"><option>teken</option><option>formule</option><option>rekenen</option><option>grafiek</option></select></label>
+${v('h1','Hint 1')}${v('h2','Hint 2')}<div id="uit">${msg}</div><button class="p breed" onclick="voegToe()">Voeg opgave toe</button>
+<h2>Mijn opgaves</h2>${eigen.map((c,j)=>`<div class="rij">${esc(c.id)}: ${top_(c)} <button onclick="eigen.splice(${j},1);bewaar();beheer()">Verwijder</button></div>`).join('')||'<p>Nog geen eigen opgaves.</p>'}
+<h2>Delen met leerlingen</h2><p>Opgaves staan alleen op dit toestel. Kopieer deze tekst in <code>EXTRA</code> in het bestand, of importeer ze op een ander toestel.</p>
+<textarea id="json" rows="5">${esc(JSON.stringify(eigen).slice(1,-1))}</textarea><button onclick="importeer()">Importeer deze tekst</button>`)}
+function voegToe(){const c={t:$('#t').value,id:$('#id').value.trim().toUpperCase()};
+for(const k of ['a','p','q'])c[k]=lees(k);
+for(const k of ['v','z','h1','h2']){const s=$('#'+k).value.trim();if(s)c[k]=s}
+if(c.t=='F')c.f=$('#f').value;
+const fout=!c.id||alle().some(x=>x.id==c.id)?'Geef een nieuwe, unieke kaartcode.':[c.a,c.p,c.q].some(isNaN)||!c.a?'Vul a, p en q in (a is niet 0).':Math.abs(c.p)>6||Math.abs(c.q)>9?'Kies p tussen −6 en 6 en q tussen −9 en 9, anders valt de top buiten de grafiek.':(c.t=='S'&&!c.v)||(c.t=='F'&&!c.v)?'Vul de tekst op de kaart in.':'';
+if(fout){$('#uit').innerHTML=`<div class="meld">${fout}</div>`;return}
+eigen.push(c);bewaar();beheer('<div class="meld">Opgave toegevoegd.</div>')}
+function importeer(){try{const l=JSON.parse('['+$('#json').value+']');if(!l.every(c=>/^[BSGF]$/.test(c.t)&&/^[\w-]+$/.test(c.id)&&[c.a,c.p,c.q].every(Number.isFinite)))throw 0;eigen=l;bewaar();beheer('<div class="meld">Geïmporteerd.</div>')}catch(e){$('#uit').innerHTML='<div class="meld">Deze tekst klopt niet. Kopieer de volledige export.</div>'}}
+start();
+</script></body></html>
