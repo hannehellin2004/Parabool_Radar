@@ -32,6 +32,7 @@ svg{width:100%;max-width:320px;display:block;margin:auto;background:#fff;border-
 .balk{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.balk i{display:block;height:100%;background:#14735f}
 table{width:100%;border-collapse:collapse}td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}td+td{text-align:right}
 ol,ul{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
+.codes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.codes button{padding:8px 0}
 </style></head><body><main>
 <header><h1>Parabool-Radar</h1><div class="rij"><span id="score"></span><button onclick="start()">Menu</button></div></header>
 <div id="app"></div></main>
@@ -57,7 +58,31 @@ K('F04',-1,0,4,'Kijk naar het teken van a.','Is dit een dal of een berg?',{v:'f(
 K('G01',1,1,-4,'Zoek eerst het laagste punt.','Vul (0, −3) in bij a(x − 1)² − 4.'),
 K('G02',-1,-2,3,'Zoek eerst het hoogste punt.','Vul (0, −1) in bij a(x + 2)² + 3.'),
 K('G03',.5,2,-2,'Lees de top af.','Vul (0, 0) in om a te vinden.'),
-K('G04',-2,1,8,'Lees de top af.','Vul (0, 6) in om a te vinden.')];
+K('G04',-2,1,8,'Lees de top af.','Vul (0, 6) in om a te vinden.'),
+K('B05',1,-1,-5,'Vergelijk met a(x − p)² + q.','p = −1 en q = −5.'),
+K('B06',-1,2,3,'Vergelijk met a(x − p)² + q.','p = 2 en a = −1.'),
+K('B07',3,0,1,'Staat er iets bij x binnen een haakje?','p = 0 en q = 1.'),
+K('B08',-2,-1,6,'x + 1 is hetzelfde als x − (−1).','p = −1 en a = −2.'),
+K('B09',0.5,-2,-4,'Vergelijk met a(x − p)² + q.','p = −2 en q = −4.'),
+K('B10',1,3,0,'Welk getal staat er achteraan?','p = 3 en q = 0.'),
+K('S05',1,-2,-9,'x van de top = −b / (2a).','a = 1, b = 4.',{v:'f(x) = x² + 4x − 5'}),
+K('S06',-1,2,1,'Noteer a, b en c met hun teken.','x van de top = −4 / (−2).',{v:'f(x) = −x² + 4x − 3'}),
+K('S07',2,1,-3,'x van de top = −b / (2a).','x van de top = 4 / 4.',{v:'f(x) = 2x² − 4x − 1'}),
+K('S08',1,-1,-9,'Wanneer is een product nul?','De as ligt midden tussen −4 en 2.',{v:'f(x) = (x + 4)(x − 2)'}),
+K('S09',-2,2,2,'Zoek eerst de nulpunten.','De as ligt midden tussen 1 en 3.',{v:'f(x) = −2(x − 1)(x − 3)'}),
+K('S10',2,-1,-2,'Start met a(x − p)² + q.','Vul (1, 6) in om a te vinden.',{v:'Top T(−1, −2), door het punt (1, 6)'}),
+K('F05',1,3,2,'Wanneer is het haakje nul?','Vergelijk met x − p.',{v:'f(x) = (x − 3)² + 2',z:'De top is (−3, 2).',f:'teken'}),
+K('F06',1,3,-7,'Kijk naar de formule voor de x van de top.','Let op het teken van b.',{v:'f(x) = x² − 6x + 2',z:'De x van de top is −3.',f:'formule'}),
+K('F07',-1,1,4,'Wat is x op de y-as?','Bereken f(0).',{v:'f(x) = −(x − 1)² + 4',z:'De top is (1, 4), dus het snijpunt met de y-as is (0, 4).',f:'rekenen'}),
+K('F08',-2,1,3,'Reken f(1) stap voor stap na.','Eerst het kwadraat, dan maal −2.',{v:'f(x) = −2x² + 4x + 1',z:'De x van de top is 1. f(1) = 4 + 4 + 1 = 9, dus de top is (1, 9).',f:'rekenen'}),
+K('F09',-1,-2,5,'Kijk naar het teken van a.','Er staat een minteken voor het haakje.',{v:'f(x) = −(x + 2)² + 5',z:'Dit is een dalparabool met top (−2, 5).',f:'grafiek'}),
+K('F10',1,1,-9,'Welke coördinaat is nul op de y-as?','Bereken f(0).',{v:'f(x) = x² − 2x − 8',z:'Ik stel y = 0, dus het snijpunt met de y-as is (4, 0).',f:'formule'}),
+K('G05',1,-2,-1,'Lees de top af en kijk of het een dal of een berg is.','Vul (0, 3) in om a te vinden.'),
+K('G06',-1,3,4,'Lees de top af en kijk of het een dal of een berg is.','Vul (0, −5) in om a te vinden.'),
+K('G07',2,-1,-2,'Lees de top af en kijk of het een dal of een berg is.','Vul (0, 0) in om a te vinden.'),
+K('G08',-0.5,-2,5,'Lees de top af en kijk of het een dal of een berg is.','Vul (0, 3) in om a te vinden.'),
+K('G09',1,2,1,'Lees de top af en kijk of het een dal of een berg is.','Vul (0, 5) in om a te vinden.'),
+K('G10',-2,-1,2,'Lees de top af en kijk of het een dal of een berg is.','Vul (0, 0) in om a te vinden.')];
 
 /* Remediëring: titel, extra uitleg, vragen [vraag, antwoordvakken, juiste antwoorden] */
 const R={
@@ -74,7 +99,7 @@ const n=v=>String(+v.toFixed(2)).replace('-','−').replace('.',',');
 const NAAM={B:'● Basis',S:'■ Schakel',G:'◆ Grafiek',F:'▲ Foutenjager'},PT={B:2,S:3,G:4,F:3};
 let eigen=[];try{eigen=JSON.parse(localStorage.getItem('pr'))||[]}catch(e){}
 const bewaar=()=>{try{localStorage.setItem('pr',JSON.stringify(eigen))}catch(e){}};
-const alle=()=>[...BASIS,...EXTRA,...eigen];
+const alle=()=>[...BASIS,...EXTRA,...eigen].filter((c,j,l)=>l.findIndex(x=>x.id==c.id)==j).sort((x,y)=>'BSFG'.indexOf(x.t)-'BSFG'.indexOf(y.t)||x.id.localeCompare(y.id,'nl',{numeric:true}));
 let rij=[],i=0,punten=0,max=0,bonus=0,fouten={},hints=0,poging=0;
 const toon=h=>{$('#app').innerHTML=h;$('#score').textContent=spel?'★ '+(punten+bonus):'';scrollTo(0,0)};
 const kaart=(t,titel,inh)=>`<div class="kaart ${t}"><b>${esc(titel)}</b><div class="in">${inh}</div></div>`;
@@ -105,11 +130,11 @@ function uitleg(){toon(`<h2>Zo werkt de missie</h2>
 function loop(l,metPunten){spel=metPunten;rij=l;i=0;max=l.reduce((s,c)=>s+PT[c.t]*10,0);punten=bonus=reeks=0;fouten={};l.length?nieuw():start()}
 function missie(){loop(['B','S','G','F'].flatMap(k=>alle().filter(c=>c.t==k).sort(()=>Math.random()-.5).slice(0,2)),true)}
 const soort=t=>loop(alle().filter(c=>c.t==t),false),los=j=>loop([alle()[j]],false);
-const tegels=()=>alle().map((c,j)=>`<button class="tegel ${c.t}" onclick="los(${j})">${esc(c.id)}</button>`).join('');
-function oefenen(){toon(`<h2>Oefenmodus</h2><p>Zonder punten, op je eigen tempo.</p><h2>Kies een soort</h2><div class="rij">${Object.keys(NAAM).map(t=>`<button class="tegel ${t}" onclick="soort('${t}')">${NAAM[t]}</button>`).join('')}</div><h2>Of één losse opgave</h2><div class="rij">${tegels()}</div>`)}
+const tegels=()=>Object.keys(NAAM).map(t=>`<h2>${NAAM[t]}</h2><div class="codes">${alle().map((c,j)=>c.t==t?`<button class="tegel ${t}" onclick="los(${j})">${esc(c.id)}</button>`:'').join('')}</div>`).join('');
+function oefenen(){toon(`<h2>Oefenmodus</h2><p>Zonder punten, op je eigen tempo.</p><h2>Kies een soort</h2><div class="rij">${Object.keys(NAAM).map(t=>`<button class="tegel ${t}" onclick="soort('${t}')">${NAAM[t]}</button>`).join('')}</div><h2>Of één losse opgave</h2>${tegels()}`)}
 function metKaart(){toon(`<h2>Spelen met de kaarten</h2><ol><li>Trek een kaart.</li><li>Werk ze uit op de antwoordkaart.</li><li>Tik de code in voor hints en de oplossing.</li></ol>
 <label class="veld">Kaartcode<input id="code" placeholder="B01" autocomplete="off"></label><div id="uit"></div>
-<button class="p groot" onclick="zoek()">Open kaart</button><h2>Of tik op de code</h2><div class="rij">${tegels()}</div>`)}
+<button class="p groot" onclick="zoek()">Open kaart</button><h2>Of tik op de code</h2>${tegels()}`)}
 function zoek(){const k=$('#code').value.trim().toUpperCase(),j=alle().findIndex(c=>c.id==k);j<0?$('#uit').innerHTML='<div class="meld">Deze code bestaat niet. Kijk bovenaan je kaart.</div>':los(j)}
 function nieuw(){hints=poging=0;vraag()}
 function vraag(){const c=rij[i];
@@ -158,7 +183,7 @@ function login(){toon(`<h2>Leerkracht</h2><label>Wachtwoord <input type="passwor
 function beheer(msg=''){const v=(id,l,ex='')=>`<label class="veld">${l}<input id="${id}" placeholder="${ex}"></label>`;
 toon(`<h2>Nieuwe opgave</h2><div class="meld">f(x) = a(x − p)² + q. De app maakt zelf de grafiek en de oplossing.</div>
 <label>Soort<select id="t">${Object.keys(NAAM).map(t=>`<option value="${t}">${NAAM[t]}</option>`).join('')}</select></label>
-${v('id','Kaartcode','B05')}${v('a','a','1')}${v('p','p','2')}${v('q','q','-3')}
+${v('id','Kaartcode','B11')}${v('a','a','1')}${v('p','p','2')}${v('q','q','-3')}
 ${v('v','Voorschrift of tekst op kaart')}${v('z','Foute uitspraak (▲)')}
 <label class="veld">Soort fout (▲)<select id="f"><option>teken</option><option>formule</option><option>rekenen</option><option>grafiek</option></select></label>
 ${v('h1','Hint 1')}${v('h2','Hint 2')}<div id="uit">${msg}</div><button class="p breed" onclick="voegToe()">Voeg opgave toe</button>
